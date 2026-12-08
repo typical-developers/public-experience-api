@@ -342,6 +342,8 @@ func (c *OaklandsCronJobs) CheckForUpdates(ctx context.Context) {
 				DisplayName:  material.DisplayName,
 				CurrencyType: material.CurrencyType,
 				Multiplier:   material.Multiplier,
+				Material:     material.Material,
+				Category:     material.Category,
 				Values:       values,
 			}
 		}
@@ -561,6 +563,8 @@ func (c OaklandsCronJobs) RefreshDailyMaterialBuffs(ctx context.Context) {
 				DisplayName:  material.DisplayName,
 				CurrencyType: material.CurrencyType,
 				Multiplier:   material.Multiplier,
+				Material:     material.Material,
+				Category:     material.Category,
 				Values:       values,
 			}
 		}

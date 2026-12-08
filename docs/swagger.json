@@ -124,7 +124,7 @@
         },
         "/oaklands/v1/economy/daily-material-buffs": {
             "get": {
-                "description": "Get all of the daily material buff values (tree, rocks, ores).",
+                "description": "Get all of the daily material buff values (trees, rocks, ores, fishing).",
                 "tags": [
                     "Oaklands"
                 ],
@@ -1180,6 +1180,10 @@
         "Oaklands.V1.MaterialBuff": {
             "type": "object",
             "properties": {
+                "category": {
+                    "description": "The material index category of the resource (trees, rocks, ores or fishing).",
+                    "type": "string"
+                },
                 "currency_type": {
                     "description": "The currency type that the resource sells for.",
                     "type": "string"
@@ -1193,7 +1197,7 @@
                     "type": "number"
                 },
                 "resource_id": {
-                    "description": "The ID for the resource.",
+                    "description": "The ID of the resource, the same one the material index uses (e.g. `BirchTree` or `Rose Gold`).",
                     "type": "string"
                 },
                 "values": {

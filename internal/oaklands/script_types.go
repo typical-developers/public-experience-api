@@ -162,6 +162,8 @@ type DailyMaterialBuff struct {
 	DisplayName  string                  `json:"DisplayName"`
 	CurrencyType string                  `json:"CurrencyType"`
 	Multiplier   float32                 `json:"Multiplier"`
+	Material     string                  `json:"Material"`
+	Category     string                  `json:"Category"`
 	Values       []DailyMateriaBuffValue `json:"Values"`
 }
 

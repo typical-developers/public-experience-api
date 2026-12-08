@@ -155,6 +155,8 @@ type OaklandsDailyMaterialBuffs struct {
 	DisplayName  string
 	CurrencyType string
 	Multiplier   float32
+	Material     string // The material's internal name, which is its ID in the material index.
+	Category     string // The material index category that holds the material, empty if it is not in the index.
 	Values       []OaklandsDailyMaterialBuffValue
 }
 

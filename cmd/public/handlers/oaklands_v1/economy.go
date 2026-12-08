@@ -13,7 +13,7 @@ import (
 var easternTZ, _ = time.LoadLocation("America/New_York") // always resolves: time/tzdata is embedded
 
 //	@Router			/oaklands/v1/economy/daily-material-buffs [GET]
-//	@Description	Get all of the daily material buff values (tree, rocks, ores).
+//	@Description	Get all of the daily material buff values (trees, rocks, ores, fishing).
 //
 //	@Tags			Oaklands
 //
@@ -39,6 +39,19 @@ func (o *OaklandsV1Routes) GetDailyMaterialBuffs(w http.ResponseWriter, r *http.
 
 		response.Data[mt] = make([]MaterialBuff, len(materials))
 		for i, material := range materials {
+			// Buffs stored before the game exported the material name only have the display-name ID.
+			resourceID := material.Material
+			if resourceID == "" {
+				resourceID = material.Name
+			}
+
+			// The game looks the category up in the material index, so it matches the index's own spelling.
+			// Index categories are stored lowercased, so this is too.
+			category := strings.ToLower(material.Category)
+			if category == "" {
+				category = mt
+			}
+
 			values := make([]MaterialBuffValue, len(material.Values))
 
 			for i, value := range material.Values {
@@ -50,7 +63,8 @@ func (o *OaklandsV1Routes) GetDailyMaterialBuffs(w http.ResponseWriter, r *http.
 			}
 
 			response.Data[mt][i] = MaterialBuff{
-				ResourceID:   material.Name,
+				ResourceID:   resourceID,
+				Category:     category,
 				DisplayName:  material.DisplayName,
 				CurrencyType: material.CurrencyType,
 				Multiplier:   material.Multiplier,

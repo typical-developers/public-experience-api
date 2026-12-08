@@ -62,8 +62,10 @@ type OaklandsMaterialBuffValue struct {
 } //	@name	Oaklands.V1.MaterialBuffValue
 
 type OaklandsMaterialBuff struct {
-	// The ID for the resource.
+	// The ID of the resource, the same one the material index uses (e.g. `BirchTree` or `Rose Gold`).
 	ResourceID string `json:"resource_id"`
+	// The material index category of the resource (trees, rocks, ores or fishing).
+	Category string `json:"category"`
 	// The name of the resource.
 	DisplayName string `json:"display_name"`
 	// The currency type that the resource sells for.
