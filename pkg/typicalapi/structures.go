@@ -309,7 +309,7 @@ type OaklandsMinimap struct {
 } //	@name	Oaklands.V1.Minimap
 
 type OaklandsIndexEntryInfo struct {
-	// The category of the entry (trees, rocks, ores, creatures or forageables).
+	// The category of the entry (trees, rocks, ores, fishing, creatures or forageables).
 	Category string `json:"category"`
 	// The ID of the entry.
 	ID string `json:"id"`

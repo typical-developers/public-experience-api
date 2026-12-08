@@ -232,7 +232,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "The category of the entries (trees, rocks, ores, creatures or forageables).",
+                        "description": "The category of the entries (trees, rocks, ores, fishing, creatures or forageables).",
                         "name": "category",
                         "in": "path",
                         "required": true
@@ -283,7 +283,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "The category of the entry (trees, rocks, ores, creatures or forageables).",
+                        "description": "The category of the entry (trees, rocks, ores, fishing, creatures or forageables).",
                         "name": "category",
                         "in": "path",
                         "required": true
@@ -961,7 +961,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "category": {
-                    "description": "The category of the entry (trees, rocks, ores, creatures or forageables).",
+                    "description": "The category of the entry (trees, rocks, ores, fishing, creatures or forageables).",
                     "type": "string"
                 },
                 "description": {
@@ -1024,7 +1024,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "category": {
-                    "description": "The category of the entry (trees, rocks, ores, creatures or forageables).",
+                    "description": "The category of the entry (trees, rocks, ores, fishing, creatures or forageables).",
                     "type": "string"
                 },
                 "display_name": {
@@ -1555,7 +1555,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "category": {
-                    "description": "The category of the entry (trees, rocks, ores, creatures or forageables).",
+                    "description": "The category of the entry (trees, rocks, ores, fishing, creatures or forageables).",
                     "type": "string"
                 },
                 "display_name": {

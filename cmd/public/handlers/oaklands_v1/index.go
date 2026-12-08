@@ -5,12 +5,38 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/go-chi/chi"
 	"github.com/go-chi/render"
 	"github.com/typical-developers/public-experience-api/cmd/public/rest"
 	"github.com/typical-developers/public-experience-api/internal/data"
 )
+
+// indexItemImageForms are the item forms whose hosted image is used for an index entry without its own image,
+// in order of preference.
+var indexItemImageForms = []string{"item", "box", "store"}
+
+// indexMedia returns the media for an index entry. Entries without an index image (like fish) fall back to the
+// hosted image of the item with the same ID, since a lot of index entries are also items in-game.
+// Items that aren't unlocked yet are skipped, so their images aren't shown early.
+func (o *OaklandsV1Routes) indexMedia(entry data.OaklandsIndexEntry, unlockTimes map[string]time.Time) *Media {
+	if media := o.newMedia(entry.Image, nil); media != nil {
+		return media
+	}
+
+	if unlockTime, ok := unlockTimes[entry.Name]; ok && time.Now().Before(unlockTime) {
+		return nil
+	}
+
+	for _, form := range indexItemImageForms {
+		if image := o.assets.URL(entry.Name, form); image != nil {
+			return o.newMedia("", image)
+		}
+	}
+
+	return nil
+}
 
 //	@Router			/oaklands/v1/index [GET]
 //	@Description	List the material index categories.
@@ -53,7 +79,7 @@ func (o *OaklandsV1Routes) ListIndexCategories(w http.ResponseWriter, r *http.Re
 //	@Tags			Oaklands
 //
 //	@Param			If-None-Match	header		string	false	"ETag to validate cached response."
-//	@Param			category		path		string	true	"The category of the entries (trees, rocks, ores, creatures or forageables)."
+//	@Param			category		path		string	true	"The category of the entries (trees, rocks, ores, fishing, creatures or forageables)."
 //
 //	@Success		200				{object}	object{data=[]typicalapi.OaklandsIndexEntryInfo}
 //	@Failure		500				{object}	rest.ErrorResponse
@@ -71,6 +97,19 @@ func (o *OaklandsV1Routes) ListIndex(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Entries without an index image may use their item's image, which needs the item's unlock time.
+	withoutImage := []string{}
+	for _, entry := range entries {
+		if entry.Category == category && o.newMedia(entry.Image, nil) == nil {
+			withoutImage = append(withoutImage, entry.Name)
+		}
+	}
+	unlockTimes, err := o.store.ItemUnlockTimes.GetMany(r.Context(), withoutImage...)
+	if err != nil {
+		rest.WriteRESTError(w, r, err)
+		return
+	}
+
 	response := rest.Response[[]IndexEntryInfo]{
 		Data: []IndexEntryInfo{},
 	}
@@ -83,7 +122,7 @@ func (o *OaklandsV1Routes) ListIndex(w http.ResponseWriter, r *http.Request) {
 			Category:    entry.Category,
 			ID:          entry.Name,
 			DisplayName: entry.DisplayName,
-			Media:       o.newMedia(entry.Image, nil),
+			Media:       o.indexMedia(entry, unlockTimes),
 		})
 	}
 
@@ -97,7 +136,7 @@ func (o *OaklandsV1Routes) ListIndex(w http.ResponseWriter, r *http.Request) {
 //	@Tags			Oaklands
 //
 //	@Param			If-None-Match	header		string	false	"ETag to validate cached response."
-//	@Param			category		path		string	true	"The category of the entry (trees, rocks, ores, creatures or forageables)."
+//	@Param			category		path		string	true	"The category of the entry (trees, rocks, ores, fishing, creatures or forageables)."
 //	@Param			id				path		string	true	"The ID of the entry (e.g. `BirchTree` or `Rose Gold`)."
 //
 //	@Success		200				{object}	object{data=typicalapi.OaklandsIndexEntry}
@@ -116,12 +155,18 @@ func (o *OaklandsV1Routes) GetIndexEntry(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	// Same as the item endpoint, an item without an unlock time is treated as unlocked.
+	unlockTimes := map[string]time.Time{}
+	if unlockTime, err := o.store.ItemUnlockTimes.Get(r.Context(), entry.Name); err == nil {
+		unlockTimes[entry.Name] = unlockTime
+	}
+
 	response := rest.Response[IndexEntry]{Data: IndexEntry{
 		OaklandsIndexEntryInfo: IndexEntryInfo{
 			Category:    entry.Category,
 			ID:          entry.Name,
 			DisplayName: entry.DisplayName,
-			Media:       o.newMedia(entry.Image, nil),
+			Media:       o.indexMedia(entry, unlockTimes),
 		},
 		Description: entry.Description,
 		Regions:     make([]IndexRegion, len(entry.Sections)),

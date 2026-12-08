@@ -53,7 +53,8 @@ definitions:
   Oaklands.V1.IndexEntry:
     properties:
       category:
-        description: The category of the entry (trees, rocks, ores, creatures or forageables).
+        description: The category of the entry (trees, rocks, ores, fishing, creatures
+          or forageables).
         type: string
       description:
         description: The description of the entry.
@@ -98,7 +99,8 @@ definitions:
   Oaklands.V1.IndexEntryInfo:
     properties:
       category:
-        description: The category of the entry (trees, rocks, ores, creatures or forageables).
+        description: The category of the entry (trees, rocks, ores, fishing, creatures
+          or forageables).
         type: string
       display_name:
         description: The display name of the entry.
@@ -462,7 +464,8 @@ definitions:
   Oaklands.V1.RegionResource:
     properties:
       category:
-        description: The category of the entry (trees, rocks, ores, creatures or forageables).
+        description: The category of the entry (trees, rocks, ores, fishing, creatures
+          or forageables).
         type: string
       display_name:
         description: The display name of the entry.
@@ -692,8 +695,8 @@ paths:
         in: header
         name: If-None-Match
         type: string
-      - description: The category of the entries (trees, rocks, ores, creatures or
-          forageables).
+      - description: The category of the entries (trees, rocks, ores, fishing, creatures
+          or forageables).
         in: path
         name: category
         required: true
@@ -726,7 +729,8 @@ paths:
         in: header
         name: If-None-Match
         type: string
-      - description: The category of the entry (trees, rocks, ores, creatures or forageables).
+      - description: The category of the entry (trees, rocks, ores, fishing, creatures
+          or forageables).
         in: path
         name: category
         required: true

@@ -223,7 +223,7 @@
                     },
                     {
                         "type": "string",
-                        "description": "The category of the entries (trees, rocks, ores, creatures or forageables).",
+                        "description": "The category of the entries (trees, rocks, ores, fishing, creatures or forageables).",
                         "name": "category",
                         "in": "path",
                         "required": true
@@ -274,7 +274,7 @@
                     },
                     {
                         "type": "string",
-                        "description": "The category of the entry (trees, rocks, ores, creatures or forageables).",
+                        "description": "The category of the entry (trees, rocks, ores, fishing, creatures or forageables).",
                         "name": "category",
                         "in": "path",
                         "required": true
@@ -952,7 +952,7 @@
             "type": "object",
             "properties": {
                 "category": {
-                    "description": "The category of the entry (trees, rocks, ores, creatures or forageables).",
+                    "description": "The category of the entry (trees, rocks, ores, fishing, creatures or forageables).",
                     "type": "string"
                 },
                 "description": {
@@ -1015,7 +1015,7 @@
             "type": "object",
             "properties": {
                 "category": {
-                    "description": "The category of the entry (trees, rocks, ores, creatures or forageables).",
+                    "description": "The category of the entry (trees, rocks, ores, fishing, creatures or forageables).",
                     "type": "string"
                 },
                 "display_name": {
@@ -1546,7 +1546,7 @@
             "type": "object",
             "properties": {
                 "category": {
-                    "description": "The category of the entry (trees, rocks, ores, creatures or forageables).",
+                    "description": "The category of the entry (trees, rocks, ores, fishing, creatures or forageables).",
                     "type": "string"
                 },
                 "display_name": {

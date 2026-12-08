@@ -141,6 +141,19 @@ func (o *OaklandsV1Routes) GetRegion(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Resources without an index image may use their item's image, which needs the item's unlock time.
+	withoutImage := []string{}
+	for _, key := range keys[:len(region.Resources)] {
+		if entry, ok := entries[key]; ok && o.newMedia(entry.Image, nil) == nil {
+			withoutImage = append(withoutImage, entry.Name)
+		}
+	}
+	unlockTimes, err := o.store.ItemUnlockTimes.GetMany(ctx, withoutImage...)
+	if err != nil {
+		rest.WriteRESTError(w, r, err)
+		return
+	}
+
 	response := rest.Response[Region]{Data: Region{
 		ID:              region.ID,
 		DisplayName:     region.DisplayName,
@@ -179,7 +192,7 @@ func (o *OaklandsV1Routes) GetRegion(w http.ResponseWriter, r *http.Request) {
 				Category:    resource.Category,
 				ID:          resource.ID,
 				DisplayName: entry.DisplayName,
-				Media:       o.newMedia(entry.Image, nil),
+				Media:       o.indexMedia(entry, unlockTimes),
 			},
 			SpawnChance: resource.SpawnChance,
 		}
