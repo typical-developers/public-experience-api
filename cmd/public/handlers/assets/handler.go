@@ -7,6 +7,7 @@ import (
 	"mime"
 	"net/http"
 	"path"
+	"strconv"
 	"strings"
 	"time"
 
@@ -143,6 +144,24 @@ func ServeAssets(client *s3.Client, store *data.OaklandsStore) http.HandlerFunc 
 		w.Header().Set("Content-Type", contentType)
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Cache-Control", "public, max-age=60")
+		if object.LastModified != nil {
+			w.Header().Set("Last-Modified", object.LastModified.UTC().Format(http.TimeFormat))
+		}
+
+		// S3 keeps an ETag for every object, so a cached copy can be revalidated without downloading it again.
+		etag := aws.ToString(object.ETag)
+		if etag != "" {
+			w.Header().Set("ETag", etag)
+
+			if rest.ETagMatch(r.Header.Get("If-None-Match"), etag) {
+				w.WriteHeader(http.StatusNotModified)
+				return
+			}
+		}
+
+		if object.ContentLength != nil {
+			w.Header().Set("Content-Length", strconv.FormatInt(*object.ContentLength, 10))
+		}
 
 		if _, err := io.Copy(w, object.Body); err != nil {
 			log.Printf("stream asset %q: %v", key, err)
@@ -164,6 +183,15 @@ func ServeRobloxAssets(bucket *storage.Bucket, index *RobloxIndex) http.HandlerF
 				Type:    rest.HttpErrorNotFound.Type,
 				Message: rest.HttpErrorNotFound.Message,
 			})
+			return
+		}
+
+		// The ETag is the file's hash from the manifest, so a cached copy is revalidated without calling S3.
+		etag := `"` + asset.Hash + `"`
+		if asset.Hash != "" && rest.ETagMatch(r.Header.Get("If-None-Match"), etag) {
+			w.Header().Set("ETag", etag)
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+			w.WriteHeader(http.StatusNotModified)
 			return
 		}
 
@@ -193,6 +221,15 @@ func ServeRobloxAssets(bucket *storage.Bucket, index *RobloxIndex) http.HandlerF
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		// The key contains the file's hash, so its content never changes.
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		if asset.Hash != "" {
+			w.Header().Set("ETag", etag)
+		}
+		if !info.LastModified.IsZero() {
+			w.Header().Set("Last-Modified", info.LastModified.UTC().Format(http.TimeFormat))
+		}
+		if info.Size > 0 {
+			w.Header().Set("Content-Length", strconv.FormatInt(info.Size, 10))
+		}
 
 		if _, err := io.Copy(w, body); err != nil {
 			log.Printf("stream asset %q: %v", asset.Key, err)

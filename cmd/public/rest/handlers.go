@@ -22,7 +22,8 @@ func (r *etagRecorder) Write(b []byte) (int, error) {
 	return r.buf.Write(b)
 }
 
-func etagMatch(header, etag string) bool {
+// ETagMatch reports whether an If-None-Match header matches the ETag.
+func ETagMatch(header, etag string) bool {
 	want := strings.TrimPrefix(etag, "W/")
 	for _, c := range strings.Split(header, ",") {
 		c = strings.TrimSpace(c)
@@ -51,7 +52,7 @@ func ETag(next http.Handler) http.Handler {
 			etag := `W/"` + hex.EncodeToString(sum[:16]) + `"`
 			w.Header().Set("ETag", etag)
 
-			if etagMatch(r.Header.Get("If-None-Match"), etag) {
+			if ETagMatch(r.Header.Get("If-None-Match"), etag) {
 				w.WriteHeader(http.StatusNotModified)
 				return
 			}
