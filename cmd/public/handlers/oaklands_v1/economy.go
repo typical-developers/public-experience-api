@@ -23,7 +23,9 @@ var easternTZ, _ = time.LoadLocation("America/New_York") // always resolves: tim
 //
 // swagger:ignore
 func (o *OaklandsV1Routes) GetDailyMaterialBuffs(w http.ResponseWriter, r *http.Request) {
-	now := time.Now()
+	// Midnight Eastern tomorrow, by the Eastern date: the server runs in UTC,
+	// whose date rolls over at 7 or 8 PM Eastern.
+	now := time.Now().In(easternTZ)
 	response := MaterialBuffResponse{
 		RefreshAt: time.Date(
 			now.Year(), now.Month(), now.Day()+1,
