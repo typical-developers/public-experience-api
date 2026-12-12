@@ -1114,6 +1114,14 @@ const docTemplate = `{
                     "type": "object",
                     "additionalProperties": {}
                 },
+                "tool_icon": {
+                    "description": "The tool icon of the item. Null when the item doesn't have one.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/Oaklands.V1.Media"
+                        }
+                    ]
+                },
                 "unbox_time": {
                     "description": "The time (e.g. for Gifts) that the item can be opened.",
                     "type": "string"

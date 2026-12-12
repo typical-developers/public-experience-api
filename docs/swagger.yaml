@@ -164,6 +164,10 @@ definitions:
         additionalProperties: {}
         description: The stats for an item, if it has any.
         type: object
+      tool_icon:
+        allOf:
+        - $ref: '#/definitions/Oaklands.V1.Media'
+        description: The tool icon of the item. Null when the item doesn't have one.
       unbox_time:
         description: The time (e.g. for Gifts) that the item can be opened.
         type: string

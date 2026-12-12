@@ -231,6 +231,8 @@ type OaklandsItem struct {
 	DisplayName string `json:"display_name"`
 	// An image preview of the item.
 	Media *OaklandsMedia `json:"media"`
+	// The tool icon of the item. Null when the item doesn't have one.
+	ToolIcon *OaklandsMedia `json:"tool_icon"`
 	// The description of the item.
 	Description string `json:"description"`
 

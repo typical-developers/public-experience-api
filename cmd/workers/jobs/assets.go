@@ -179,6 +179,29 @@ func (c *AssetCronJobs) SyncRobloxAssets(ctx context.Context) {
 		reference(entry.Image, legacy.ThumbnailSize700x700)
 	}
 
+	itemIDs, err := c.oaklands.Items.Keys(ctx)
+	if err != nil {
+		panic(err)
+	}
+	items, err := c.oaklands.Items.GetMany(ctx, itemIDs...)
+	if err != nil {
+		panic(err)
+	}
+	itemUnlockTimes, err := c.oaklands.ItemUnlockTimes.GetMany(ctx, itemIDs...)
+	if err != nil {
+		panic(err)
+	}
+	for id, item := range items {
+		// Items that aren't unlocked yet may not be released, so their assets are not hosted.
+		if unlockAt, ok := itemUnlockTimes[id]; ok && now.Before(unlockAt) {
+			continue
+		}
+
+		if item.ToolIcon != nil {
+			reference(*item.ToolIcon, legacy.ThumbnailSize700x700)
+		}
+	}
+
 	assetIDs, err := c.store.Roblox.Keys(ctx)
 	if err != nil {
 		panic(err)

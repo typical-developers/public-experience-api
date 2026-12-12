@@ -255,6 +255,7 @@ func (c *OaklandsCronJobs) CheckForUpdates(ctx context.Context) {
 			Name:        item.Name,
 			DisplayName: item.DisplayName,
 			Description: item.Description,
+			ToolIcon:    item.ToolIcon,
 			Forms:       forms,
 		}
 	}

@@ -107,7 +107,9 @@ type OaklandsItem struct {
 	Name        string
 	DisplayName string
 	Description string
-	Forms       []OaklandsItemForm
+	// The Roblox image of the item's tool icon. Nil when the item doesn't have one.
+	ToolIcon *string
+	Forms    []OaklandsItemForm
 }
 
 type OaklandsChangelog struct {

@@ -244,10 +244,12 @@ func (f *ItemForm) UnmarshalJSON(data []byte) error {
 }
 
 type ItemDetails struct {
-	Name        string     `json:"Name"`
-	DisplayName string     `json:"DisplayName"`
-	Description string     `json:"Description"`
-	Forms       []ItemForm `json:"Forms"`
+	Name        string `json:"Name"`
+	DisplayName string `json:"DisplayName"`
+	Description string `json:"Description"`
+	// The Roblox image of the item's tool icon. Nil when the item doesn't have one.
+	ToolIcon *string    `json:"ToolIcon"`
+	Forms    []ItemForm `json:"Forms"`
 }
 
 type MinimapPosition struct {

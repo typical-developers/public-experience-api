@@ -122,11 +122,17 @@ func (o OaklandsV1Routes) GetItem(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	var toolIcon *Media
+	if item.ToolIcon != nil {
+		toolIcon = o.newMedia(*item.ToolIcon, nil)
+	}
+
 	response := rest.Response[Item]{Data: Item{
 		ID:          item.Name,
 		DisplayName: item.DisplayName,
 		Description: item.Description,
 		Media:       o.newMedia("", image),
+		ToolIcon:    toolIcon,
 		Forms:       make([]ItemForm, 0, len(item.Forms)),
 	}}
 
