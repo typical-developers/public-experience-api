@@ -240,6 +240,10 @@ type OaklandsItem struct {
 	Price *float64 `json:"price,omitempty"`
 	// The type of currency that the item sells for if it's sold in a store.
 	Currency *string `json:"currency,omitempty"`
+	// The names of the stores that currently stock the item, sorted by name.
+	// Rotating stores (e.g. ClassicStore) only list the item while it's in stock.
+	// Use the names with /oaklands/v1/stores/{store_name}.
+	Stores []string `json:"stores"`
 
 	// The time (e.g. for Gifts) that the item can be opened.
 	UnboxTime *time.Time `json:"unbox_time,omitempty"`

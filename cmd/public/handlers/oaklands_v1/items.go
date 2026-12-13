@@ -74,7 +74,7 @@ func (o OaklandsV1Routes) ListItems(w http.ResponseWriter, r *http.Request) {
 //	@Tags			Oaklands
 //
 //	@Param			If-None-Match	header		string	false	"ETag to validate cached response."
-//	@Param			id				path		string	true	"The id of the newsletter. For quick access to the latest newsletter, use 'latest' as the value."
+//	@Param			id				path		string	true	"The ID of the item."
 //
 //	@Success		200				{object}	object{data=typicalapi.OaklandsItem}
 //	@Failure		404				{object}	rest.ErrorResponse
@@ -122,6 +122,12 @@ func (o OaklandsV1Routes) GetItem(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	stores, err := o.itemStores(r.Context(), item.Name)
+	if err != nil {
+		rest.WriteRESTError(w, r, err)
+		return
+	}
+
 	var toolIcon *Media
 	if item.ToolIcon != nil {
 		toolIcon = o.newMedia(*item.ToolIcon, nil)
@@ -133,6 +139,7 @@ func (o OaklandsV1Routes) GetItem(w http.ResponseWriter, r *http.Request) {
 		Description: item.Description,
 		Media:       o.newMedia("", image),
 		ToolIcon:    toolIcon,
+		Stores:      stores,
 		Forms:       make([]ItemForm, 0, len(item.Forms)),
 	}}
 

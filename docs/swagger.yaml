@@ -164,6 +164,14 @@ definitions:
         additionalProperties: {}
         description: The stats for an item, if it has any.
         type: object
+      stores:
+        description: |-
+          The names of the stores that currently stock the item, sorted by name.
+          Rotating stores (e.g. ClassicStore) only list the item while it's in stock.
+          Use the names with /oaklands/v1/stores/{store_name}.
+        items:
+          type: string
+        type: array
       tool_icon:
         allOf:
         - $ref: '#/definitions/Oaklands.V1.Media'
@@ -802,8 +810,7 @@ paths:
         in: header
         name: If-None-Match
         type: string
-      - description: The id of the newsletter. For quick access to the latest newsletter,
-          use 'latest' as the value.
+      - description: The ID of the item.
         in: path
         name: id
         required: true

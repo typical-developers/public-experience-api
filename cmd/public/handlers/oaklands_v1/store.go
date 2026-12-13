@@ -1,7 +1,9 @@
 package oaklands_v1
 
 import (
+	"context"
 	"net/http"
+	"slices"
 	"sort"
 	"time"
 
@@ -30,6 +32,29 @@ func (o *OaklandsV1Routes) storeRestockTime(name string, now time.Time) *time.Ti
 	default:
 		return nil
 	}
+}
+
+// itemStores returns the names of the stores that currently stock the item, sorted by name.
+func (o *OaklandsV1Routes) itemStores(ctx context.Context, id string) ([]string, error) {
+	names, err := o.store.StoreStock.Keys(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	stock, err := o.store.StoreStock.GetMany(ctx, names...)
+	if err != nil {
+		return nil, err
+	}
+
+	stores := []string{}
+	for name, items := range stock {
+		if slices.Contains(items, id) {
+			stores = append(stores, name)
+		}
+	}
+	slices.Sort(stores)
+
+	return stores, nil
 }
 
 func (o *OaklandsV1Routes) sortStoreItems(items []StoreItem, sortBy, orderBy string) []StoreItem {
