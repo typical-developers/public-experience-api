@@ -37,10 +37,16 @@ docker compose up --build
 ```
 
 ### Generating `scalar` Docs
-The API reference is generated from handler annotations with [swag](https://github.com/swaggo/swag).
+The API reference is generated from handler annotations with [swag](https://github.com/swaggo/swag). The `docs` Docker image runs swag during its build, so deployed docs always match the code and the generated files are not committed.
+
+To preview the docs locally:
 ```sh
-go install github.com/swaggo/swag/cmd/swag@v1.16.6
-swag init -g cmd/public/main.go -o docs
+docker compose up --build docs
+```
+
+`air` also regenerates `docs/` on each rebuild. To generate it by hand:
+```sh
+go run github.com/swaggo/swag/v2/cmd/swag@v2.0.0-rc5 init --v3.1 -g cmd/public/main.go -o docs --ot json,yaml
 ```
 
 ## Architecture

@@ -3,3 +3,4 @@
 .gocache
 AGENTS.md
 docker-compose.override.yaml
+docs/
