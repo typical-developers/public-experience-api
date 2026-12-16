@@ -247,6 +247,8 @@ type ItemDetails struct {
 	Name        string `json:"Name"`
 	DisplayName string `json:"DisplayName"`
 	Description string `json:"Description"`
+	// The name of the category the item is defined under in game (e.g. Christmas2023).
+	Category string `json:"Category"`
 	// The Roblox image of the item's tool icon. Nil when the item doesn't have one.
 	ToolIcon *string    `json:"ToolIcon"`
 	Forms    []ItemForm `json:"Forms"`

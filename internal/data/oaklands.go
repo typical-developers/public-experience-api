@@ -107,6 +107,8 @@ type OaklandsItem struct {
 	Name        string
 	DisplayName string
 	Description string
+	// The name of the category the item is defined under in game (e.g. Christmas2023).
+	Category string
 	// The Roblox image of the item's tool icon. Nil when the item doesn't have one.
 	ToolIcon *string
 	Forms    []OaklandsItemForm

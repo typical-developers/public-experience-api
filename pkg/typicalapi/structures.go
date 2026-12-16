@@ -222,6 +222,8 @@ type OaklandsItemInfo struct {
 	ID string `json:"id"`
 	// The display name of the item.
 	DisplayName string `json:"display_name"`
+	// The category of the item (e.g. Christmas2023, Dyeables, Utility).
+	Category string `json:"category"`
 } //	@name	Oaklands.V1.ItemInfo
 
 type OaklandsItem struct {
@@ -235,6 +237,8 @@ type OaklandsItem struct {
 	ToolIcon *OaklandsMedia `json:"tool_icon"`
 	// The description of the item.
 	Description string `json:"description"`
+	// The category of the item (e.g. Christmas2023, Dyeables, Utility).
+	Category string `json:"category"`
 
 	// The price for the item if it's sold in a store.
 	Price *float64 `json:"price,omitempty"`

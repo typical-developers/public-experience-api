@@ -61,6 +61,7 @@ func (o OaklandsV1Routes) ListItems(w http.ResponseWriter, r *http.Request) {
 		response.Data = append(response.Data, ItemInfo{
 			ID:          id,
 			DisplayName: item.DisplayName,
+			Category:    item.Category,
 		})
 	}
 
@@ -137,6 +138,7 @@ func (o OaklandsV1Routes) GetItem(w http.ResponseWriter, r *http.Request) {
 		ID:          item.Name,
 		DisplayName: item.DisplayName,
 		Description: item.Description,
+		Category:    item.Category,
 		Media:       o.newMedia("", image),
 		ToolIcon:    toolIcon,
 		Stores:      stores,
