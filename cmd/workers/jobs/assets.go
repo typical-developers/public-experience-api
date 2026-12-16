@@ -202,6 +202,49 @@ func (c *AssetCronJobs) SyncRobloxAssets(ctx context.Context) {
 		}
 	}
 
+	// Quests that are turned off may not be released, so their assets are not hosted.
+	questIDs, err := c.oaklands.Quests.Keys(ctx)
+	if err != nil {
+		panic(err)
+	}
+	quests, err := c.oaklands.Quests.GetMany(ctx, questIDs...)
+	if err != nil {
+		panic(err)
+	}
+	for _, quest := range quests {
+		if !oaklandsConfig.IsEnabled(quest.Flag) {
+			continue
+		}
+
+		for _, reward := range quest.Rewards {
+			if reward.Image != nil {
+				reference(*reward.Image, legacy.ThumbnailSize700x700)
+			}
+		}
+	}
+
+	periodIDs, err := c.oaklands.TimedQuests.Keys(ctx)
+	if err != nil {
+		panic(err)
+	}
+	periods, err := c.oaklands.TimedQuests.GetMany(ctx, periodIDs...)
+	if err != nil {
+		panic(err)
+	}
+	for _, period := range periods {
+		if !oaklandsConfig.IsEnabled(period.Flag) {
+			continue
+		}
+
+		for _, questType := range period.Types {
+			for _, option := range questType.Options {
+				if option.Image != nil {
+					reference(*option.Image, legacy.ThumbnailSize700x700)
+				}
+			}
+		}
+	}
+
 	assetIDs, err := c.store.Roblox.Keys(ctx)
 	if err != nil {
 		panic(err)

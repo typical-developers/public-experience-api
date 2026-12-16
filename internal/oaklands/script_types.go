@@ -353,3 +353,116 @@ type Region struct {
 	Bounds          []RegionBound    `json:"Bounds"`
 	Resources       []RegionResource `json:"Resources"`
 }
+
+// Flag is an experience config entry that turns something on and off.
+type Flag struct {
+	Name string `json:"Name"`
+	// The value used when the live config doesn't set it.
+	Default bool `json:"Default"`
+}
+
+// Range is an inclusive range that a value is rolled from. Min and Max are the same when the value is fixed.
+type Range struct {
+	Min int64 `json:"Min"`
+	Max int64 `json:"Max"`
+}
+
+type QuestIndexEntry struct {
+	Category string `json:"Category"`
+	ID       string `json:"ID"`
+}
+
+type QuestTask struct {
+	ID   string `json:"ID"`
+	Text string `json:"Text"`
+	Goal int64  `json:"Goal"`
+	// What the goal counts (e.g. Cash, Item, Index). Nil for quests that don't describe it.
+	Kind *string `json:"Kind"`
+	// Getting any one of these items completes the task.
+	Items []string `json:"Items"`
+	// The index entries that count towards the goal.
+	IndexEntries []QuestIndexEntry `json:"IndexEntries"`
+}
+
+type QuestReward struct {
+	// currency, item or other.
+	Type string `json:"Type"`
+	// The currency or item ID. Nil when the type is other.
+	ID          *string `json:"ID"`
+	DisplayName string  `json:"DisplayName"`
+	Quantity    Range   `json:"Quantity"`
+	Image       *string `json:"Image"`
+}
+
+type QuestRequirements struct {
+	TutorialCompleted bool `json:"TutorialCompleted"`
+	// The quest that has to be completed first.
+	Quest *string `json:"Quest"`
+	// The axe or pickaxe tier that has to be owned.
+	ToolTier *int64 `json:"ToolTier"`
+}
+
+type QuestCost struct {
+	Currency string `json:"Currency"`
+	Amount   int64  `json:"Amount"`
+}
+
+type Quest struct {
+	ID string `json:"ID"`
+	// The name of the quest in game, which is shared by all of its variants.
+	Quest       string  `json:"Quest"`
+	Variant     *string `json:"Variant"`
+	DisplayName string  `json:"DisplayName"`
+	Description string  `json:"Description"`
+	Category    string  `json:"Category"`
+	LayoutOrder int64   `json:"LayoutOrder"`
+	Repeatable  bool    `json:"Repeatable"`
+	// False when something in the world starts the quest (e.g. talking to an NPC).
+	StartsAutomatically bool `json:"StartsAutomatically"`
+	// Nil when the quest is always available.
+	Flag         *Flag             `json:"Flag"`
+	Requirements QuestRequirements `json:"Requirements"`
+	Cost         *QuestCost        `json:"Cost"`
+	Tasks        []QuestTask       `json:"Tasks"`
+	Rewards      []QuestReward     `json:"Rewards"`
+}
+
+type TimedQuestOption struct {
+	DisplayName string `json:"DisplayName"`
+	Description string `json:"Description"`
+	// Has {goal} in place of the goal, since it is rolled.
+	TaskText string  `json:"TaskText"`
+	Image    *string `json:"Image"`
+	Tier     *int64  `json:"Tier"`
+	// The index category and ID of the material. Nil when the quest isn't for a specific one.
+	Category *string `json:"Category"`
+	Material *string `json:"Material"`
+	Goal     Range   `json:"Goal"`
+	Reward   Range   `json:"Reward"`
+}
+
+type TimedQuestType struct {
+	ID string `json:"ID"`
+	// Split evenly between the options of the type that a player can be offered.
+	Weight float64 `json:"Weight"`
+	Rarity string  `json:"Rarity"`
+	// Whether a player is offered one random option per tool tier they have unlocked, instead of any option.
+	OneOptionPerTier bool               `json:"OneOptionPerTier"`
+	Options          []TimedQuestOption `json:"Options"`
+}
+
+type TimedQuestPeriod struct {
+	ID          string `json:"ID"`
+	Category    string `json:"Category"`
+	LayoutOrder int64  `json:"LayoutOrder"`
+	// Nil when the period is always available.
+	Flag *Flag `json:"Flag"`
+	// daily (midnight Eastern) or weekly (midnight Eastern going into Monday).
+	Reset           string           `json:"Reset"`
+	Rounds          int64            `json:"Rounds"`
+	CardsPerRound   int64            `json:"CardsPerRound"`
+	BonusChance     float64          `json:"BonusChance"`
+	BonusMultiplier float64          `json:"BonusMultiplier"`
+	RewardCurrency  string           `json:"RewardCurrency"`
+	Types           []TimedQuestType `json:"Types"`
+}

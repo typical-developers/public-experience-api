@@ -11,6 +11,21 @@ import (
 type OaklandsConfig struct {
 	NewsletterOverride string
 	HiddenNewsletters  []string
+	Flags              map[string]bool // Every config entry that is either on or off, keyed by name.
+}
+
+// IsEnabled returns whether a flag is currently on. The live config is used when it has the flag,
+// otherwise it falls back to the game's default. Anything without a flag is always on.
+func (c *OaklandsConfig) IsEnabled(flag *OaklandsFlag) bool {
+	if flag == nil {
+		return true
+	}
+
+	if enabled, ok := c.Flags[flag.Name]; ok {
+		return enabled
+	}
+
+	return flag.Default
 }
 
 type OaklandsVersion struct {
@@ -264,6 +279,101 @@ type OaklandsRegion struct {
 	Resources       []OaklandsRegionResource
 }
 
+type OaklandsFlag struct {
+	Name    string
+	Default bool // The value used when the live config doesn't set it.
+}
+
+// OaklandsRange is an inclusive range. Min and Max are the same when the value is fixed.
+type OaklandsRange struct {
+	Min int64
+	Max int64
+}
+
+type OaklandsQuestIndexEntry struct {
+	Category string // Lowercased to match how index entries are stored.
+	ID       string
+}
+
+type OaklandsQuestTask struct {
+	ID           string
+	Text         string
+	Goal         int64
+	Kind         *string                   // What the goal counts (e.g. Cash, Item, Index). Nil when it isn't known.
+	Items        []string                  // Getting any one of these items completes the task.
+	IndexEntries []OaklandsQuestIndexEntry // The index entries that count towards the goal.
+}
+
+type OaklandsQuestReward struct {
+	Type        string  // currency, item or other.
+	ID          *string // The currency or item ID. Nil when the type is other.
+	DisplayName string
+	Quantity    OaklandsRange
+	Image       *string
+}
+
+type OaklandsQuestRequirements struct {
+	TutorialCompleted bool
+	Quest             *string // The quest that has to be completed first.
+	ToolTier          *int64  // The axe or pickaxe tier that has to be owned.
+}
+
+type OaklandsQuestCost struct {
+	Currency string
+	Amount   int64
+}
+
+type OaklandsQuest struct {
+	ID                  string
+	Quest               string // The name of the quest in game, which is shared by all of its variants.
+	Variant             *string
+	DisplayName         string
+	Description         string
+	Category            string
+	LayoutOrder         int64
+	Repeatable          bool
+	StartsAutomatically bool          // False when something in the world starts the quest (e.g. talking to an NPC).
+	Flag                *OaklandsFlag // Nil when the quest is always available. See OaklandsConfig.IsEnabled.
+	Requirements        OaklandsQuestRequirements
+	Cost                *OaklandsQuestCost
+	Tasks               []OaklandsQuestTask
+	Rewards             []OaklandsQuestReward
+}
+
+type OaklandsTimedQuestOption struct {
+	DisplayName string
+	Description string
+	TaskText    string // Has {goal} in place of the goal, since it is rolled.
+	Image       *string
+	Tier        *int64
+	Category    *string // Lowercased to match how index entries are stored. Nil when it isn't for a specific material.
+	Material    *string
+	Goal        OaklandsRange
+	Reward      OaklandsRange
+}
+
+type OaklandsTimedQuestType struct {
+	ID               string
+	Weight           float64 // Split evenly between the options of the type that a player can be offered.
+	Rarity           string
+	OneOptionPerTier bool // Whether a player is offered one random option per tool tier they have unlocked.
+	Options          []OaklandsTimedQuestOption
+}
+
+type OaklandsTimedQuestPeriod struct {
+	ID              string
+	Category        string
+	LayoutOrder     int64
+	Flag            *OaklandsFlag // Nil when the period is always available. See OaklandsConfig.IsEnabled.
+	Reset           string        // daily (midnight Eastern) or weekly (midnight Eastern going into Monday).
+	Rounds          int64
+	CardsPerRound   int64
+	BonusChance     float64
+	BonusMultiplier float64
+	RewardCurrency  string
+	Types           []OaklandsTimedQuestType
+}
+
 type OaklandsStore struct {
 	Config       *RedisValue[OaklandsConfig]
 	Version      *RedisValue[OaklandsVersion]
@@ -286,6 +396,10 @@ type OaklandsStore struct {
 	Index *RedisHash[OaklandsIndexEntry]
 
 	Regions *RedisHash[OaklandsRegion]
+
+	// Quests are keyed by ID, and timed quests are keyed by period (e.g. Daily).
+	Quests      *RedisHash[OaklandsQuest]
+	TimedQuests *RedisHash[OaklandsTimedQuestPeriod]
 }
 
 func NewOaklandsStore(c redis.UniversalClient) *OaklandsStore {
@@ -310,5 +424,8 @@ func NewOaklandsStore(c redis.UniversalClient) *OaklandsStore {
 		Index: NewRedisHash[OaklandsIndexEntry](c, "oaklands:index"),
 
 		Regions: NewRedisHash[OaklandsRegion](c, "oaklands:regions"),
+
+		Quests:      NewRedisHash[OaklandsQuest](c, "oaklands:quests"),
+		TimedQuests: NewRedisHash[OaklandsTimedQuestPeriod](c, "oaklands:timed_quests"),
 	}
 }

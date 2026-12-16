@@ -92,18 +92,46 @@ func (r *RedisHash[T]) SetMany(ctx context.Context, fieldValues map[string]T) er
 		return nil
 	}
 
+	encoded, err := r.encodeFields(fieldValues)
+	if err != nil {
+		return err
+	}
+
+	return r.client.HSet(ctx, r.key, encoded).Err()
+}
+
+// ReplaceAll sets the fields and removes every other field in the hash, as a single transaction.
+func (r *RedisHash[T]) ReplaceAll(ctx context.Context, fieldValues map[string]T) error {
+	encoded, err := r.encodeFields(fieldValues)
+	if err != nil {
+		return err
+	}
+
+	_, err = r.client.TxPipelined(ctx, func(pipe redis.Pipeliner) error {
+		pipe.Del(ctx, r.key)
+		if len(encoded) > 0 {
+			pipe.HSet(ctx, r.key, encoded)
+		}
+
+		return nil
+	})
+
+	return err
+}
+
+func (r *RedisHash[T]) encodeFields(fieldValues map[string]T) (map[string]any, error) {
 	encoded := make(map[string]any, len(fieldValues))
 
 	for field, value := range fieldValues {
 		raw, err := json.Marshal(value)
 		if err != nil {
-			return fmt.Errorf("encode hash field %q: %w", field, err)
+			return nil, fmt.Errorf("encode hash field %q: %w", field, err)
 		}
 
 		encoded[field] = raw
 	}
 
-	return r.client.HSet(ctx, r.key, encoded).Err()
+	return encoded, nil
 }
 
 func (r *RedisHash[T]) Delete(ctx context.Context, field string) error {

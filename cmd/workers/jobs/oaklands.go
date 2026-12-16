@@ -98,6 +98,7 @@ func (c *OaklandsCronJobs) GetConfig(ctx context.Context) {
 	if err := c.store.Config.Set(ctx, data.OaklandsConfig{
 		NewsletterOverride: config.NewsletterOverride,
 		HiddenNewsletters:  config.HiddenNewsletters,
+		Flags:              config.Flags,
 	}); err != nil {
 		zap.L().Error(err.Error())
 		return
@@ -493,6 +494,19 @@ func (c *OaklandsCronJobs) CheckForUpdates(ctx context.Context) {
 	}
 	if err := c.store.Regions.SetMany(ctx, regions); err != nil {
 		panic(err)
+	}
+
+	// Event quests are removed from the game over time, so these are replaced as a whole instead of only
+	// being added to. That can only be done when the section was returned.
+	if _, skipped := content.Skipped["Quests"]; !skipped {
+		if err := c.store.Quests.ReplaceAll(ctx, formatQuests(content.Quests)); err != nil {
+			panic(err)
+		}
+	}
+	if _, skipped := content.Skipped["TimedQuests"]; !skipped {
+		if err := c.store.TimedQuests.ReplaceAll(ctx, formatTimedQuests(content.TimedQuests)); err != nil {
+			panic(err)
+		}
 	}
 
 	if err := c.store.Version.Set(ctx, data.OaklandsVersion{

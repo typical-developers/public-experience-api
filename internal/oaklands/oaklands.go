@@ -51,6 +51,8 @@ type Config struct {
 	NewsletterOverride string `json:"NewsletterOverride"`
 	// Newsletters to not display.
 	HiddenNewsletters []string `json:"HiddenNewsletters"`
+	// Every entry that is either on or off, keyed by name. Used to check if events are running.
+	Flags map[string]bool `json:"Flags"`
 }
 
 type ContentSyncData struct {
@@ -67,6 +69,8 @@ type ContentSyncData struct {
 	Minimap            []MinimapLayer                   `json:"Minimap"`
 	Index              map[string]map[string]IndexEntry `json:"Index"`
 	Regions            map[string]Region                `json:"Regions"`
+	Quests             map[string]Quest                 `json:"Quests"`
+	TimedQuests        map[string]TimedQuestPeriod      `json:"TimedQuests"`
 
 	// The sections that could not be used and the reason why, keyed by section name.
 	// A skipped section is left empty and should not replace what is already stored.
@@ -89,6 +93,8 @@ var supportedSectionVersions = map[string]int{
 	"Minimap":            1,
 	"Index":              1,
 	"Regions":            1,
+	"Quests":             1,
+	"TimedQuests":        1,
 }
 
 // contentSyncExport is the output of the ContentSync script.
@@ -148,6 +154,13 @@ func GetConfig(ctx context.Context, oc *opencloud.Client) (*Config, error) {
 		c.HiddenNewsletters = []string{}
 	}
 
+	c.Flags = map[string]bool{}
+	for name, value := range config.Entries {
+		if enabled, ok := value.(bool); ok {
+			c.Flags[name] = enabled
+		}
+	}
+
 	return c, nil
 }
 
@@ -188,6 +201,8 @@ func GetContentSync(ctx context.Context, oc *opencloud.Client, version string) (
 	decodeSection(export, data.Skipped, "Minimap", &data.Minimap)
 	decodeSection(export, data.Skipped, "Index", &data.Index)
 	decodeSection(export, data.Skipped, "Regions", &data.Regions)
+	decodeSection(export, data.Skipped, "Quests", &data.Quests)
+	decodeSection(export, data.Skipped, "TimedQuests", &data.TimedQuests)
 
 	if len(data.Skipped) == len(supportedSectionVersions) {
 		return nil, ErrNoSections
